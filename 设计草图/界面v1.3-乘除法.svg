@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>v1.3 界面设计：主菜单标题更新、乘除法算式、含乘除的错题详情</title>
+  <desc>左：主菜单大标题改为 100 以内加减乘除；中：答题界面显示 42 ÷ 6 = 乘法除法算式；右：历史详情中混合出现 ÷ × 与加减错题</desc>
+  <rect x="0.5" y="0.5" width="199" height="349" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+  <path d="M10,1 H190 A9,9 0 0 1 199,10 V30 H1 V10 A9,9 0 0 1 10,1 Z" fill="#F1EFE8"/>
+  <text x="100" y="20" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">口算小达人</text>
+  <path d="M190,12 L196,18 M196,12 L190,18" stroke="#888780" stroke-width="1.2"/>
+  <rect x="12" y="36" width="176" height="30" rx="8" fill="#E6F1FB"/>
+  <circle cx="30" cy="47" r="5" fill="#378ADD"/>
+  <path d="M22,62 A8,8 0 0 1 38,62 Z" fill="#378ADD"/>
+  <text x="44" y="55" font-size="11" fill="#444441" font-family="sans-serif">当前：韩翊宸（学生）</text>
+  <rect x="146" y="41" width="36" height="20" rx="5" fill="#FFFFFF" stroke="#B4B2A9"/>
+  <text x="164" y="55" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">切换</text>
+  <text x="100" y="96" text-anchor="middle" font-size="17" font-weight="500" fill="#26215C" font-family="sans-serif">100以内加减乘除</text>
+  <text x="100" y="116" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">小学二年级口算练习</text>
+  <rect x="22" y="134" width="156" height="50" rx="10" fill="#378ADD"/>
+  <text x="100" y="157" text-anchor="middle" font-size="15" font-weight="500" fill="#FFFFFF" font-family="sans-serif">练习模式</text>
+  <text x="100" y="174" text-anchor="middle" font-size="11" fill="#E6F1FB" font-family="sans-serif">20道题 · 不限时间</text>
+  <rect x="22" y="194" width="156" height="50" rx="10" fill="#EF9F27"/>
+  <text x="100" y="217" text-anchor="middle" font-size="15" font-weight="500" fill="#FFFFFF" font-family="sans-serif">测验模式</text>
+  <text x="100" y="234" text-anchor="middle" font-size="11" fill="#FAEEDA" font-family="sans-serif">100道题 · 限时20分钟</text>
+  <rect x="45" y="256" width="110" height="28" rx="8" fill="#F1EFE8" stroke="#B4B2A9"/>
+  <text x="100" y="274" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">历史成绩</text>
+  <text x="100" y="316" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">选一个开始吧！</text>
+  <rect x="240.5" y="0.5" width="199" height="349" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+  <path d="M250,1 H430 A9,9 0 0 1 439,10 V30 H241 V10 A9,9 0 0 1 250,1 Z" fill="#F1EFE8"/>
+  <text x="340" y="20" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">答题中</text>
+  <path d="M430,12 L436,18 M436,12 L430,18" stroke="#888780" stroke-width="1.2"/>
+  <text x="252" y="54" font-size="11" font-weight="500" fill="#444441" font-family="sans-serif">第 5 题 / 共 20 题</text>
+  <circle cx="425" cy="50" r="5" stroke="#444441" fill="none" stroke-width="1.2"/>
+  <path d="M425,50 L425,46 M425,50 L428,51" stroke="#444441" stroke-width="1.2"/>
+  <text x="417" y="54" text-anchor="end" font-size="11" font-weight="500" fill="#444441" font-family="sans-serif">01:12</text>
+  <rect x="252" y="62" width="176" height="6" rx="3" fill="#F1EFE8"/>
+  <rect x="252" y="62" width="44" height="6" rx="3" fill="#378ADD"/>
+  <rect x="248" y="96" width="184" height="96" rx="10" fill="#F1EFE8"/>
+  <text x="256" y="152" font-size="22" font-weight="500" fill="#26215C" font-family="sans-serif">42 ÷ 6 =</text>
+  <rect x="352" y="124" width="62" height="40" rx="8" fill="#FFFFFF" stroke="#378ADD" stroke-width="2"/>
+  <text x="375" y="152" text-anchor="middle" font-size="17" font-weight="500" fill="#26215C" font-family="sans-serif">7</text>
+  <path d="M391,132 L391,156" stroke="#378ADD" stroke-width="2"/>
+  <text x="340" y="214" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">按回车键进入下一题</text>
+  <rect x="250" y="236" width="94" height="38" rx="8" fill="#639922"/>
+  <text x="297" y="260" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" font-family="sans-serif">下一题</text>
+  <rect x="354" y="236" width="74" height="38" rx="8" fill="#FFFFFF" stroke="#993C1D" stroke-width="1.5"/>
+  <text x="391" y="260" text-anchor="middle" font-size="13" font-weight="500" fill="#993C1D" font-family="sans-serif">跳过</text>
+  <text x="340" y="302" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">加减 6 题 · 乘除 14 题 混合</text>
+  <rect x="480.5" y="0.5" width="199" height="349" rx="10" fill="#FFFFFF" stroke="#B4B2A9"/>
+  <path d="M490,1 H670 A9,9 0 0 1 679,10 V30 H481 V10 A9,9 0 0 1 490,1 Z" fill="#F1EFE8"/>
+  <text x="580" y="20" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">成绩详情</text>
+  <path d="M670,12 L676,18 M676,12 L670,18" stroke="#888780" stroke-width="1.2"/>
+  <text x="580" y="58" text-anchor="middle" font-size="12" font-weight="500" fill="#3B6D11" font-family="sans-serif">得分 75 分 · 答对 15/20</text>
+  <text x="494" y="90" font-size="11" font-weight="500" fill="#444441" font-family="sans-serif">本次错题与跳过（共 5 道）</text>
+  <text x="494" y="116" font-size="11" fill="#888780" font-family="sans-serif">题目</text>
+  <text x="588" y="116" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">你的答案</text>
+  <text x="648" y="116" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">正确答案</text>
+  <line x1="490" y1="124" x2="670" y2="124" stroke="#F1EFE8" stroke-width="1.5"/>
+  <text x="494" y="146" font-size="13" fill="#26215C" font-family="sans-serif">36 ÷ 6</text>
+  <text x="588" y="146" text-anchor="middle" font-size="12" fill="#888780" font-family="sans-serif">跳过</text>
+  <text x="648" y="146" text-anchor="middle" font-size="13" font-weight="500" fill="#3B6D11" font-family="sans-serif">6</text>
+  <text x="494" y="172" font-size="13" fill="#26215C" font-family="sans-serif">7 × 8</text>
+  <text x="588" y="172" text-anchor="middle" font-size="13" fill="#A32D2D" font-family="sans-serif">54</text>
+  <text x="648" y="172" text-anchor="middle" font-size="13" font-weight="500" fill="#3B6D11" font-family="sans-serif">56</text>
+  <text x="494" y="198" font-size="13" fill="#26215C" font-family="sans-serif">58 - 29</text>
+  <text x="588" y="198" text-anchor="middle" font-size="13" fill="#A32D2D" font-family="sans-serif">31</text>
+  <text x="648" y="198" text-anchor="middle" font-size="13" font-weight="500" fill="#3B6D11" font-family="sans-serif">29</text>
+  <text x="580" y="222" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">……</text>
+  <rect x="490" y="240" width="110" height="32" rx="8" fill="#EF9F27"/>
+  <text x="545" y="260" text-anchor="middle" font-size="11" font-weight="500" fill="#FFFFFF" font-family="sans-serif">重练本次错题</text>
+  <rect x="608" y="240" width="56" height="32" rx="8" fill="#F1EFE8" stroke="#B4B2A9"/>
+  <text x="636" y="260" text-anchor="middle" font-size="11" fill="#444441" font-family="sans-serif">关闭</text>
+  <text x="580" y="292" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">重练成绩不计入历史</text>
+  <text x="100" y="378" text-anchor="middle" font-size="13" fill="#B4B2A9" font-family="sans-serif">① 主菜单（标题更新）</text>
+  <text x="340" y="378" text-anchor="middle" font-size="13" fill="#B4B2A9" font-family="sans-serif">② 答题界面（÷ 算式）</text>
+  <text x="580" y="378" text-anchor="middle" font-size="13" fill="#B4B2A9" font-family="sans-serif">③ 历史详情（含 × ÷ 错题）</text>
+</svg>

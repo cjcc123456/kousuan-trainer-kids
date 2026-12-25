@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-口算小达人 v1.1 —— 小学二年级 100 以内加减法随机出题器（家庭多用户版）
+口算小达人 v1.3 —— 小学二年级 100 以内加减乘除随机出题器（家庭多用户版）
 
 运行方式：
     python 口算小达人.py               正常启动程序
     python 口算小达人.py --selftest    自检（出题引擎1万题校验 + 交互逻辑 + 用户体系测试）
 
-规格依据：《制作计划书.md》（v1.0 规格 + 第九章 v1.1 用户与权限升级，均已锁定）
+规格依据：《制作计划书.md》（v1.0 规格 + 第九章 v1.1 用户与权限 + 第十章 v1.2 分数与详情
+          + 第十一章 v1.3 表内乘除法，均已锁定）
 
 数据文件（均位于程序同目录，txt 记事本可直接查看）：
-    口算小达人-用户.json            用户列表、角色、密码哈希、当前用户
+    口算小达人-用户.json            用户列表、角色、密码哈希、当前用户、数据版本
     口算小达人-历史成绩-<姓名>.txt   每位用户一份历史记录
+    口算小达人-历史明细-<姓名>.jsonl 每位用户每轮的逐题明细（详情与错题重练用）
 """
 
 import hashlib
@@ -53,7 +55,8 @@ MODE_PRACTICE, MODE_TEST, MODE_REVIEW = "practice", "test", "review"
 MODE_NAME = {MODE_PRACTICE: "练习模式", MODE_TEST: "测验模式", MODE_REVIEW: "错题重练"}
 MODE_COUNT = {MODE_PRACTICE: 20, MODE_TEST: 100}
 TEST_TIME_LIMIT = 20 * 60
-ONE_DIGIT_RATIO = 0.2
+ADDSUB_RATIO = 0.3          # 加减 30%（乘除 70%）
+ONE_DIGIT_RATIO = 0.2       # 加减内：两位数±一位数 20%
 HISTORY_DISPLAY_MAX = 50
 
 ROLE_PARENT, ROLE_CHILD = "parent", "child"
@@ -82,8 +85,15 @@ class Question:
 
     def __init__(self, a, b, op):
         self.a, self.b, self.op = a, b, op
-        self.answer = a + b if op == "+" else a - b
-        self.two_digit = b >= 10
+        if op == "+":
+            self.answer = a + b
+        elif op == "-":
+            self.answer = a - b
+        elif op == "×":
+            self.answer = a * b
+        else:
+            self.answer = a // b
+        self.two_digit = b >= 10      # 仅对加减有意义：两位数±两位数 的减数/加数
         self.index_no = 0
 
     @property
@@ -91,15 +101,19 @@ class Question:
         return "%d %s %d" % (self.a, self.op, self.b)
 
     def key(self):
+        """去重键：加法按交换律归并；减法/乘法/除法按有序对（v1.3 B 方案：3×4 与 4×3 不同题）"""
         if self.op == "+":
             x, y = (self.a, self.b) if self.a <= self.b else (self.b, self.a)
             return ("+", x, y)
-        return ("-", self.a, self.b)
+        return (self.op, self.a, self.b)
 
     def has_carry(self):
+        """只对加减法有意义：进位/退位"""
         if self.op == "+":
             return (self.a % 10) + (self.b % 10) >= 10
-        return (self.a % 10) < (self.b % 10)
+        if self.op == "-":
+            return (self.a % 10) < (self.b % 10)
+        return False
 
 
 def _random_question(two_digit):
@@ -120,18 +134,47 @@ def _random_question(two_digit):
     return Question(a, b, op)
 
 
-def generate_round(n):
-    """生成一轮 n 道题：配比 20:80、去重（加法交换同题）、保证进退位混合"""
-    one_count = int(round(n * ONE_DIGIT_RATIO))
-    flags = [True] * (n - one_count) + [False] * one_count
+def _random_mul():
+    """表内乘法：2–9 × 2–9（排除 ×1）"""
+    return Question(random.randint(2, 9), random.randint(2, 9), "×")
 
-    questions = None
-    for _ in range(100):
-        random.shuffle(flags)
+
+def _random_div():
+    """表内除法：整除，除数 2–9、商 1–9（排除 ÷1）"""
+    divisor = random.randint(2, 9)
+    quotient = random.randint(1, 9)
+    return Question(divisor * quotient, divisor, "÷")
+
+
+def generate_round(n):
+    """
+    生成一轮 n 道题：
+      - 加减 30%（其中 两位数±两位数 80% : 两位数±一位数 20%），乘除 70%（× ÷ 各半）
+      - 去重：加法按交换律归并；减法/乘法/除法按有序对
+      - 加减子集内保证既有进退位题也有不进位题
+    """
+    addsub = int(round(n * ADDSUB_RATIO))
+    muldiv = n - addsub
+    one = int(round(addsub * ONE_DIGIT_RATIO))
+    two = addsub - one
+    mul = int(round(muldiv / 2.0))
+    div = muldiv - mul
+
+    kinds = ["add_two"] * two + ["add_one"] * one + ["mul"] * mul + ["div"] * div
+    questions = []
+    for _ in range(200):                      # 极小概率需要整体重生成
+        random.shuffle(kinds)
         used, qs, ok = set(), [], True
-        for two_digit in flags:
-            for _ in range(500):
-                q = _random_question(two_digit)
+        for kind in kinds:
+            for _ in range(800):
+                if kind == "add_two":
+                    q = _random_question(True)
+                elif kind == "add_one":
+                    q = _random_question(False)
+                elif kind == "mul":
+                    q = _random_mul()
+                else:
+                    q = _random_div()
                 if q.key() not in used:
                     used.add(q.key())
                     qs.append(q)
@@ -142,10 +185,11 @@ def generate_round(n):
         if not ok:
             continue
         questions = qs
-        carry = sum(1 for q in qs if q.has_carry())
-        if 0 < carry < n:
+        addsub_n = sum(1 for q in qs if q.op in "+-")
+        carry = sum(1 for q in qs if q.op in "+-" and q.has_carry())
+        if addsub_n == 0 or 0 < carry < addsub_n:
             return qs
-    return questions if questions else []
+    return questions
 
 
 # ---------------------------------------------------------------------------
@@ -213,8 +257,8 @@ def encouragement(score):
 
 
 def question_from_text(text):
-    """把 "47 + 35" / "62-28" 还原为 Question 对象（历史错题重练用）"""
-    m = re.match(r"^(\d+)\s*([+\-])\s*(\d+)$", (text or "").strip())
+    """把 "47 + 35" / "62-28" / "7 × 8" / "42 ÷ 6" 还原为 Question（历史错题重练用）"""
+    m = re.match(r"^(\d+)\s*([+\-×÷])\s*(\d+)$", (text or "").strip())
     if not m:
         return None
     q = Question(int(m.group(1)), int(m.group(3)), m.group(2))
@@ -972,7 +1016,7 @@ class App:
                     self.open_switch_dialog, 66, 30, 12, 11,
                     border=BORDER).pack(side="right", padx=10)
 
-        tk.Label(f, text="100 以内加减法", bg=PAGE_BG, fg=TITLE_DK,
+        tk.Label(f, text="100 以内加减乘除", bg=PAGE_BG, fg=TITLE_DK,
                  font=(FONT, 32, "bold")).pack(pady=(26, 4))
         tk.Label(f, text="小学二年级口算练习", bg=PAGE_BG, fg=TEXT_MUT,
                  font=(FONT, 13)).pack()
@@ -1950,35 +1994,65 @@ class App:
 # 七、自检
 # ---------------------------------------------------------------------------
 def _validate_round(qs, n):
+    """校验一轮题目是否满足 v1.3 四则规格，返回问题列表"""
     errs = []
     if len(qs) != n:
         errs.append("题量 %d != %d" % (len(qs), n))
         return errs
-    one = sum(1 for q in qs if not q.two_digit)
-    if one != int(round(n * ONE_DIGIT_RATIO)):
-        errs.append("两位数±一位数数量 %d != %d" % (one, int(round(n * ONE_DIGIT_RATIO))))
+    addsub = [q for q in qs if q.op in "+-"]
+    mul = [q for q in qs if q.op == "×"]
+    div = [q for q in qs if q.op == "÷"]
+    exp_addsub = int(round(n * ADDSUB_RATIO))
+    exp_muldiv = n - exp_addsub
+    exp_mul = int(round(exp_muldiv / 2.0))
+    exp_div = exp_muldiv - exp_mul
+    if len(addsub) != exp_addsub:
+        errs.append("加减题数 %d != %d" % (len(addsub), exp_addsub))
+    if len(mul) != exp_mul or len(div) != exp_div:
+        errs.append("乘除题数 ×%d ÷%d != ×%d ÷%d" % (len(mul), len(div), exp_mul, exp_div))
+    one = sum(1 for q in addsub if not q.two_digit)
+    exp_one = int(round(exp_addsub * ONE_DIGIT_RATIO))
+    if one != exp_one:
+        errs.append("两位数±一位数数量 %d != %d" % (one, exp_one))
     keys = [q.key() for q in qs]
     if len(set(keys)) != len(keys):
         errs.append("存在重复题目")
     for q in qs:
-        if not (10 <= q.a <= 99):
-            errs.append("被加/被减数越界: %s" % q.text)
-        if q.two_digit:
-            if not (10 <= q.b <= 99):
-                errs.append("两位数操作数越界: %s" % q.text)
-        else:
-            if not (1 <= q.b <= 9):
+        if q.op == "+":
+            if not (10 <= q.a <= 99):
+                errs.append("加数越界: %s" % q.text)
+            if q.two_digit:
+                if not (10 <= q.b <= 99):
+                    errs.append("两位数操作数越界: %s" % q.text)
+            elif not (1 <= q.b <= 9):
                 errs.append("一位数操作数越界: %s" % q.text)
-        expect = q.a + q.b if q.op == "+" else q.a - q.b
-        if q.answer != expect:
-            errs.append("答案错误: %s" % q.text)
-        if q.op == "+" and q.answer > 100:
-            errs.append("和超过100: %s" % q.text)
-        if q.op == "-" and q.answer < 0:
-            errs.append("差为负: %s" % q.text)
-    carry = sum(1 for q in qs if q.has_carry())
-    if carry == 0 or carry == n:
-        errs.append("进退位未混合（进位题 %d/%d）" % (carry, n))
+            if q.answer != q.a + q.b or q.answer > 100:
+                errs.append("加法答案错误或超过100: %s" % q.text)
+        elif q.op == "-":
+            if not (10 <= q.a <= 99):
+                errs.append("被减数越界: %s" % q.text)
+            if q.two_digit:
+                if not (10 <= q.b <= 99):
+                    errs.append("两位数操作数越界: %s" % q.text)
+            elif not (1 <= q.b <= 9):
+                errs.append("一位数操作数越界: %s" % q.text)
+            if q.answer != q.a - q.b or q.answer < 0:
+                errs.append("减法答案错误或为负: %s" % q.text)
+        elif q.op == "×":
+            if not (2 <= q.a <= 9 and 2 <= q.b <= 9):
+                errs.append("乘法因子越界或含×1: %s" % q.text)
+            if q.answer != q.a * q.b or q.answer > 81:
+                errs.append("乘法答案错误或超过81: %s" % q.text)
+        elif q.op == "÷":
+            if not (2 <= q.b <= 9) or not (1 <= q.answer <= 9):
+                errs.append("除法除数/商越界或含÷1: %s" % q.text)
+            if q.a != q.b * q.answer:
+                errs.append("除法非整除: %s" % q.text)
+        else:
+            errs.append("未知运算: %s" % q.text)
+    carry = sum(1 for q in addsub if q.has_carry())
+    if addsub and (carry == 0 or carry == len(addsub)):
+        errs.append("加减进退位未混合（进退位题 %d/%d）" % (carry, len(addsub)))
     return errs
 
 
@@ -2007,11 +2081,11 @@ def run_selftest():
                             ("  -> " + str(detail)) if detail and not ok else ""))
 
     out("=" * 66)
-    out("口算小达人 v1.2 自检")
+    out("口算小达人 v1.3 自检")
     out("=" * 66)
 
     # ---- 1. 出题引擎 ----
-    out("\n[1] 出题引擎 1 万题校验")
+    out("\n[1] 出题引擎 1 万题校验（加减 30% + 表内乘除 70%）")
     total, all_errs = 0, []
     for _ in range(50):
         qs = generate_round(100)
@@ -2021,13 +2095,53 @@ def run_selftest():
         qs = generate_round(20)
         total += len(qs)
         all_errs += _validate_round(qs, 20)
-    check("生成 %d 题全部满足约束（无重复/范围/进退位混合/配比20:80）" % total,
+    check("生成 %d 题全部满足约束（无重复/范围/四则配比30:70/进退位混合）" % total,
           not all_errs, all_errs[:5])
     qs = []
     for _ in range(100):
         qs += generate_round(100)
-    ratio = sum(1 for q in qs if q.op == "+") / float(len(qs))
-    check("加减法比例接近均衡（加法 %.1f%%）" % (ratio * 100), 0.42 <= ratio <= 0.58, ratio)
+    tot = float(len(qs))
+    addsub = [q for q in qs if q.op in "+-"]
+    mul_qs = [q for q in qs if q.op == "×"]
+    div_qs = [q for q in qs if q.op == "÷"]
+    addsub_ratio = len(addsub) / tot
+    muldiv_ratio = (len(mul_qs) + len(div_qs)) / tot
+    check("配比：加减 30%%（%.1f%%）: 乘除 70%%（%.1f%%）"
+          % (addsub_ratio * 100, muldiv_ratio * 100),
+          0.295 <= addsub_ratio <= 0.305 and 0.695 <= muldiv_ratio <= 0.705,
+          (addsub_ratio, muldiv_ratio))
+    add_ratio = sum(1 for q in addsub if q.op == "+") / float(len(addsub))
+    check("加减内加法≈一半（%.1f%%）" % (add_ratio * 100), 0.44 <= add_ratio <= 0.56, add_ratio)
+    mul_ratio = len(mul_qs) / float(len(mul_qs) + len(div_qs))
+    check("乘除内乘法≈一半（×%.1f%% : ÷%.1f%%）" % (mul_ratio * 100, (1 - mul_ratio) * 100),
+          0.46 <= mul_ratio <= 0.54, mul_ratio)
+    check("乘法因子 2–9 无×1、积≤81；除法整除、除数 2–9、商 1–9、无÷1",
+          all(2 <= q.a <= 9 and 2 <= q.b <= 9 and q.answer == q.a * q.b and q.answer <= 81
+              for q in mul_qs)
+          and all(2 <= q.b <= 9 and 1 <= q.answer <= 9 and q.a == q.b * q.answer
+                  for q in div_qs))
+    one_round = generate_round(100)
+    mul_r = [(q.a, q.b) for q in one_round if q.op == "×"]
+    div_r = [(q.a, q.b) for q in one_round if q.op == "÷"]
+    mixed_r = [(q.a, q.b) for q in one_round if q.op in "+-"]
+    check("单轮内去重：乘法按有序对 / 除法按有序对 / 加减按规则",
+          len(set(mul_r)) == len(mul_r) and len(set(div_r)) == len(div_r)
+          and len({q.key() for q in one_round}) == len(one_round))
+    # B 方案：3×4 与 4×3 可同时出现在同一轮
+    both = False
+    for _ in range(300):
+        r = generate_round(100)
+        mk = {(q.a, q.b) for q in r if q.op == "×"}
+        if any((b, a) in mk and a != b for (a, b) in mk):
+            both = True
+            break
+    check("B 方案生效：同一轮可同时出现 3×4 与 4×3（交换题可重复）", both)
+    ok_parse = True
+    for t, ans in (("7 × 8", 56), ("42 ÷ 6", 7), ("47 + 35", 82), ("62 - 28", 34)):
+        qq = question_from_text(t)
+        if qq is None or qq.answer != ans:
+            ok_parse = False
+    check("题目文本解析支持四则（重练本次错题用）", ok_parse)
 
     # ---- 2. 交互与流程 ----
     out("\n[2] 交互与流程（模拟界面操作）")
